@@ -134,7 +134,7 @@ Key pieces:
 
 `pyproject.toml` defines:
 
-- Python version pin: `==3.10.20`
+- Python version pin: `==3.10.*`, the minor of the Ray cluster image. Ray runs the workers on the driver's exact patch release, so pinning one breaks as soon as the cluster image moves to another.
 - Core dependencies: `torch`, `ray[client,train]`, `operator-lib`, `tqdm`
 - PyTorch CPU wheel index via `extra-index-url`
 - `tool.uv.package = false` (workspace is app-style, not a published package)
