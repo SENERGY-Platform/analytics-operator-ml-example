@@ -74,18 +74,19 @@ Primary online inference path.
 Flow:
 
 1. Reads `value` from incoming `data`.
-2. If missing, returns `(None, None)` to signal no output/no model replacement.
+2. If missing, returns `(None, None, None)` to signal no output/no model replacement.
 3. Builds payload with:
 	- `timestamp`
 	- `value` coerced to `float`
 4. If a trained model exists, tries `model.predict(payload)`.
-5. On prediction success: returns `(prediction, None)`.
-6. On prediction error: swallows exception and returns `(None, None)`.
+5. On prediction success: returns `(timestamp + 1 h, {"prediction": prediction}, None)`.
+6. On prediction error: swallows exception and returns `(None, None, None)`.
 
-Return contract:
+Return contract, as `operator-lib` reads it:
 
-- First tuple item: inference result to publish.
-- Second tuple item: optional immediate model replacement (unused here, so `None`). In case the model is updated by inference, it can be returned here.
+- First tuple item: the time the result is about. The forecast is for one hour after the message, so it carries that time. `None` means now. The evaluation of an experiment scores a prediction against the actual value at this time.
+- Second tuple item: the result to publish. `None` publishes nothing.
+- Third tuple item: optional immediate model replacement (unused here, so `None`). In case the model is updated by inference, it can be returned here.
 
 #### `train(self, _, logger)`
 

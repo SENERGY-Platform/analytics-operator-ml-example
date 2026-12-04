@@ -7,7 +7,7 @@ import typing
 import datetime
 from mlflow.pyfunc import PyFuncModel, PythonModel
 
-from training import train_one_hour_ahead_model
+from training import HORIZON_SECONDS, train_one_hour_ahead_model
 
 class CustomConfig(Config):
     pass
@@ -18,7 +18,7 @@ class Operator(MLOperator):
     def init(self, *args, **kwargs):
         super().init(*args, **kwargs)
 
-    def infer(self, model: typing.Optional[PyFuncModel], data: typing.Dict[str, typing.Any], selector: str, device_id: str, timestamp: datetime.datetime) -> typing.Tuple[typing.Optional[typing.Any], typing.Optional[PythonModel]]:
+    def infer(self, model: typing.Optional[PyFuncModel], data: typing.Dict[str, typing.Any], selector: str, device_id: str, timestamp: datetime.datetime) -> typing.Tuple[typing.Optional[datetime.datetime], typing.Optional[typing.Any], typing.Optional[PythonModel]]:
         current_value = data.get("value")
         if current_value is None:
             return None, None, None
@@ -31,7 +31,10 @@ class Operator(MLOperator):
         if model is not None:
             try:
                 prediction = model.predict(payload)
-                return prediction, None, None
+                # The forecast carries the time it is about, one horizon after
+                # the message, which is also what the evaluation scores it against.
+                result_time = timestamp + datetime.timedelta(seconds=HORIZON_SECONDS)
+                return result_time, {"prediction": prediction}, None
             except Exception:
                 pass
 

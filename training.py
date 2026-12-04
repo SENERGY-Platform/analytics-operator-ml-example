@@ -177,7 +177,9 @@ class TorchOneHourAheadModel(PythonModel):
         y_hat = (y_hat_norm * self._y_std) + self._y_mean
         return float(y_hat.item())
 
-    def predict(self, context: typing.Any, model_input: list[typing.Any]) -> typing.Union[float, typing.List[float]]:
+    # MLflow validates model_input against this hint. A list hint rejects the
+    # single dict op.infer passes, so the input stays untyped.
+    def predict(self, context: typing.Any, model_input: typing.Any) -> typing.Union[float, typing.List[float]]:
         if isinstance(model_input, dict):
             ts = model_input.get("timestamp")
             value = model_input.get("value")
