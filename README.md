@@ -160,6 +160,14 @@ uv run main.py
 uv run python -c "import ray, torch; print(ray.__version__)"
 ```
 
+## Tests
+
+```bash
+uv run pytest
+```
+
+The tests need no cluster. `tests/test_train_on_ray.py` runs the whole training pass on a local Ray instance, which is what shows that a new Ray release still fits the code. The suite takes about 40 seconds.
+
 ## Running with VS Code (`.vscode`)
 
 This repo already includes ready-to-use VS Code config.
