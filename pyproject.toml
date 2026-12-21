@@ -4,7 +4,7 @@ version = "0.0.1"
 requires-python = "==3.10.*"
 dependencies = [
   "uv==0.11.7",
-  "torch==2.11.0",
+  "torch==2.13.0",
   "ray[client,train]==2.60.1",
   "tqdm==4.67.3", # better progress bars
   "operator-lib @ git+https://github.com/SENERGY-Platform/analytics-operator-lib-python.git@v1.20.0"
